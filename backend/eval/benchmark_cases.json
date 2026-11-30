@@ -1,0 +1,36 @@
+{
+  "dataset_version": "1.0",
+  "description": "RepoPulse sample evaluation dataset: known bug scenarios with deterministic scoring.",
+  "cases": [
+    {
+      "id": "off_by_one_sum",
+      "description": "Loop excludes the upper bound (off-by-one).",
+      "repo": "fixtures/off_by_one",
+      "bug_report": "total_upto(3) returns 3 but should return 6. The sum is missing the last element.",
+      "expected_target_file": "range_total.py",
+      "expected_root_cause": "off-by-one: range(1, n) excludes n; should be range(1, n + 1)",
+      "expected_patch_hints": ["range(1, n + 1)"],
+      "language": "python"
+    },
+    {
+      "id": "null_deref_user",
+      "description": "Missing None check on optional user.",
+      "repo": "fixtures/null_deref",
+      "bug_report": "display_name(None) raises TypeError instead of returning a safe value.",
+      "expected_target_file": "profile.py",
+      "expected_root_cause": "no None check: user may be None before accessing user['name']",
+      "expected_patch_hints": ["if user is None", "return \"\""],
+      "language": "python"
+    },
+    {
+      "id": "wrong_operator_average",
+      "description": "Average uses multiplication instead of division.",
+      "repo": "fixtures/wrong_operator",
+      "bug_report": "average(10, 2) returns 20 but should return 5.",
+      "expected_target_file": "average.py",
+      "expected_root_cause": "wrong operator: uses total * count instead of total / count",
+      "expected_patch_hints": ["total / count"],
+      "language": "python"
+    }
+  ]
+}

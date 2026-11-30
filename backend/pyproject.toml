@@ -60,6 +60,7 @@ extend-immutable-calls = ["fastapi.Depends"]
 
 [tool.mypy]
 python_version = "3.12"
+exclude = "eval/fixtures"
 strict = true
 
 [[tool.mypy.overrides]]

@@ -5,7 +5,7 @@ from __future__ import annotations
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.routes import repositories
+from app.api.routes import indexing, investigations, repositories
 from app.core.config import get_settings
 
 settings = get_settings()
@@ -27,6 +27,8 @@ app.add_middleware(
 )
 
 app.include_router(repositories.router)
+app.include_router(indexing.router)
+app.include_router(investigations.router)
 
 
 @app.get("/health", tags=["health"])

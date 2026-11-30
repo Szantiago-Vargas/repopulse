@@ -49,6 +49,7 @@ markers = [
 
 [tool.ruff]
 line-length = 120
+extend-exclude = ["app/indexer/pb"]
 target-version = "py312"
 
 [tool.ruff.lint]
@@ -60,3 +61,12 @@ extend-immutable-calls = ["fastapi.Depends"]
 [tool.mypy]
 python_version = "3.12"
 strict = true
+
+[[tool.mypy.overrides]]
+module = "app.indexer.pb.*"
+ignore_errors = true
+
+[[tool.mypy.overrides]]
+module = "app.indexer.client"
+disable_error_code = ["no-untyped-call", "attr-defined", "unused-ignore"]
+follow_imports = "silent"

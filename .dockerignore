@@ -1,0 +1,24 @@
+# VCS
+.git
+.gitignore
+
+# Build artifacts
+**/target
+**/node_modules
+**/dist
+**/build
+**/.svelte-kit
+**/.venv
+**/__pycache__
+**/.pytest_cache
+**/.mypy_cache
+**/.ruff_cache
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Misc
+.DS_Store
+docs

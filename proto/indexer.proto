@@ -1,0 +1,157 @@
+// RepoPulse — Code Indexer & Search microservice contract.
+//
+// Protobuf (gRPC) contract between the Python FastAPI backend and the Rust
+// `indexer` service. Package versioned as `indexer.v1`; evolve by adding
+// fields/RPCs (never renumber existing fields).
+//
+// Line numbers are 1-based and inclusive unless stated otherwise.
+// Paths are repository-relative and use `/` separators.
+
+syntax = "proto3";
+
+package indexer.v1;
+
+// Code Indexer & Search service.
+service Indexer {
+  // Clone/scan a repository and extract code chunks (functions, symbols,
+  // blocks) with line numbers. No embeddings and no database writes here;
+  // persistence stays in the caller.
+  rpc IndexRepo(IndexRepoRequest) returns (IndexRepoResponse);
+
+  // Fast structural / regex / symbol search over a repository.
+  rpc SearchCode(SearchCodeRequest) returns (SearchCodeResponse);
+
+  // Read a file (or a line range) safely, with line numbers available.
+  rpc ReadFile(ReadFileRequest) returns (ReadFileResponse);
+
+  // List files in a repository, honoring `.gitignore`.
+  rpc ListFiles(ListFilesRequest) returns (ListFilesResponse);
+}
+
+// ---------------------------------------------------------------------------
+// Shared types
+// ---------------------------------------------------------------------------
+
+// A code chunk extracted from a file, with accurate 1-based inclusive lines.
+message CodeChunk {
+  string file_path = 1;   // repository-relative path
+  string language = 2;    // detected language (e.g. "rust", "python", "typescript"), "" if unknown
+  string kind = 3;        // "function" | "method" | "class" | "struct" | "enum" | "trait" | "impl" | "block" | ...
+  string name = 4;        // symbol name, "" if unknown
+  string symbol = 5;      // fully-qualified symbol if known
+  uint32 start_line = 6;  // 1-based inclusive
+  uint32 end_line = 7;    // 1-based inclusive
+  string content = 8;     // chunk text
+}
+
+// A single file entry.
+message FileEntry {
+  string path = 1;        // repository-relative path, "/" separators
+  uint64 size_bytes = 2;
+  bool is_binary = 3;
+  string language = 4;    // detected language, "" if unknown
+}
+
+// A single search match.
+message SearchMatch {
+  string file_path = 1;   // repository-relative path
+  uint32 line = 2;        // 1-based
+  uint32 column = 3;      // 1-based
+  string line_text = 4;   // full text of the matching line
+  string symbol = 5;      // enclosing symbol if known
+  string kind = 6;        // symbol kind if this match is a symbol definition
+}
+
+// How to interpret `query`.
+enum SearchMode {
+  SEARCH_MODE_UNSPECIFIED = 0;
+  SEARCH_MODE_SUBSTRING = 1;  // literal substring
+  SEARCH_MODE_REGEX = 2;      // regular expression (Rust `regex` syntax)
+  SEARCH_MODE_SYMBOL = 3;     // match symbol definitions by name
+}
+
+// ---------------------------------------------------------------------------
+// IndexRepo
+// ---------------------------------------------------------------------------
+
+message IndexRepoRequest {
+  string repo_path = 1;        // local path to scan (repository root)
+  string repo_url = 2;         // optional git URL to clone (see notes; reserved)
+  string repo_id = 3;          // caller-assigned identifier, echoed back
+  string revision = 4;         // optional git revision to scan
+  optional bool respect_gitignore = 5;  // honor .gitignore (default true; set false to include all)
+  uint32 max_chunks = 6;       // 0 = no explicit limit
+  uint32 max_chunk_lines = 7;  // 0 = default block size for non-symbol chunks
+}
+
+message IndexRepoResponse {
+  string repo_id = 1;
+  string root_path = 2;        // absolute scanned root
+  uint64 files_scanned = 3;
+  uint64 files_indexed = 4;    // text files we extracted chunks from
+  uint64 chunks_extracted = 5;
+  repeated CodeChunk chunks = 6;
+  bool truncated = 7;          // true if max_chunks cut results
+}
+
+// ---------------------------------------------------------------------------
+// SearchCode
+// ---------------------------------------------------------------------------
+
+message SearchCodeRequest {
+  string repo_path = 1;        // repository root
+  string query = 2;            // substring / regex / symbol name
+  SearchMode mode = 3;
+  uint32 max_results = 4;      // 0 = default limit
+  bool case_sensitive = 5;
+  string language = 6;         // optional language filter, "" = any
+  string path_filter = 7;      // optional repo-relative prefix filter, "" = any
+  repeated string include_globs = 8;  // optional include globs (e.g. "src/**/*.rs")
+  repeated string exclude_globs = 9;  // optional exclude globs
+}
+
+message SearchCodeResponse {
+  repeated SearchMatch matches = 1;
+  uint64 total_matches = 2;    // total found before truncation
+  bool truncated = 3;          // true if max_results cut results
+}
+
+// ---------------------------------------------------------------------------
+// ReadFile
+// ---------------------------------------------------------------------------
+
+message ReadFileRequest {
+  string repo_path = 1;        // repository root
+  string file_path = 2;        // repository-relative path (safe; no escape)
+  uint32 start_line = 3;       // 1-based; 0 = from beginning
+  uint32 end_line = 4;         // 1-based inclusive; 0 = to end
+  uint64 max_bytes = 5;        // 0 = default cap; content beyond is truncated
+}
+
+message ReadFileResponse {
+  string file_path = 1;        // repository-relative path
+  string content = 2;          // raw text content of the returned range
+  uint32 total_lines = 3;      // total lines in the file
+  uint32 start_line = 4;       // actual first line returned (1-based)
+  uint32 end_line = 5;         // actual last line returned (1-based inclusive)
+  bool truncated = 6;          // true if byte cap cut content
+  string language = 7;         // detected language, "" if unknown
+}
+
+// ---------------------------------------------------------------------------
+// ListFiles
+// ---------------------------------------------------------------------------
+
+message ListFilesRequest {
+  string repo_path = 1;        // repository root
+  optional bool respect_gitignore = 2;  // honor .gitignore (default true)
+  uint32 max_results = 3;      // 0 = no explicit limit
+  string path_filter = 4;      // optional repo-relative prefix filter, "" = any
+  repeated string include_globs = 5;
+  repeated string exclude_globs = 6;
+}
+
+message ListFilesResponse {
+  repeated FileEntry files = 1;
+  bool truncated = 2;          // true if max_results cut results
+}

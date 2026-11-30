@@ -1,0 +1,40 @@
+# RepoPulse — local infrastructure
+#
+# Phase 1: PostgreSQL 16 + pgvector.
+# Later phases add the Rust `indexer`, Python `backend`, and SvelteKit
+# `frontend` services so `docker compose up --build` starts the full stack.
+#
+# Usage:
+#   cp .env.example .env
+#   docker compose up -d db
+#   docker compose ps        # verify the database is healthy
+
+name: repopulse
+
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    container_name: repopulse-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-repopulse}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-repopulse}
+      POSTGRES_DB: ${POSTGRES_DB:-repopulse}
+      # Keep PGDATA in a subdirectory so a fresh named volume mounts cleanly.
+      PGDATA: /var/lib/postgresql/data/pgdata
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U ${POSTGRES_USER:-repopulse} -d ${POSTGRES_DB:-repopulse}
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+
+volumes:
+  postgres_data:
+    name: repopulse-postgres-data

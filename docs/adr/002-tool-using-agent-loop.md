@@ -27,7 +27,7 @@ We need a design that is:
 Implement a **tool-using agent loop** in the FastAPI backend (`/backend`),
 orchestrating an OpenAI-compatible LLM with **structured tool calling**.
 
-### Tools exposed to the agent (Phase 4)
+### Tools exposed to the agent
 
 - `list_files` — list repository files (backed by Rust `ListFiles`).
 - `search_code` — structural / regex / symbol search (backed by Rust
@@ -84,6 +84,6 @@ orchestrating an OpenAI-compatible LLM with **structured tool calling**.
 - **Free-form ReAct text parsing.** No provider-native tool calling; rejected
   for reliability — structured tool calling is cleaner and less error-prone.
 - **Multi-agent / sub-agent decomposition.** More parallelism; rejected for
-  Phase 4 simplicity; can be layered on later since tools are explicit.
+  kept simple for now; can be layered on later since tools are explicit.
 - **Fine-tuned model without tools.** Cannot inspect a repository at runtime;
   rejected.

@@ -41,7 +41,7 @@ class CodeChunk(Base):
     content: Mapped[str] = mapped_column(Text, nullable=False)
     content_hash: Mapped[str | None] = mapped_column(String(64), nullable=True)
 
-    # pgvector embedding (NULL until embeddings are generated in Phase 4)
+    # pgvector embedding (NULL until embeddings are generated)
     embedding: Mapped[list[float] | None] = mapped_column(EmbeddingType, nullable=True)
 
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)

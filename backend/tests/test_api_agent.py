@@ -1,4 +1,4 @@
-"""Phase 4 API tests: indexing endpoint + SSE investigation streaming (mocked deps)."""
+"""API tests: indexing endpoint + SSE investigation streaming (mocked deps)."""
 
 from __future__ import annotations
 

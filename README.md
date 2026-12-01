@@ -8,10 +8,6 @@ repository, searches code semantically and structurally, reads files, identifies
 the root cause, and proposes a grounded fix. Users can also run an Evaluation
 Harness against benchmark test cases to measure agent accuracy.
 
-> **Status:** Phase 1 — monorepo scaffolding, architecture decisions, and
-> infrastructure. No application code yet. See
-> [Development roadmap](#development-roadmap).
-
 ---
 
 ## Architecture
@@ -30,15 +26,14 @@ SvelteKit (Frontend) ──REST / SSE──> FastAPI (Agent Loop & Harness) ─�
 | **Frontend** | `/frontend` | SvelteKit (Vite) + TypeScript + TailwindCSS. Repo indexing form, live agent investigation view (streaming tool calls & reasoning), root cause & patch viewer, evaluation harness dashboard. Testing: Vitest + Playwright. |
 | **Backend API & Agent Orchestrator** | `/backend` | Python 3.12+, FastAPI, SQLAlchemy (async), Alembic, Pydantic v2. REST API + Server-Sent Events (SSE) for streaming agent steps; tool-calling agent loop (`list_files`, `search_code`, `semantic_search`, `read_file`); gRPC client to the Rust service; evaluation harness runner (`/backend/eval`). Testing: pytest + httpx. |
 | **Code Indexer & Search Microservice** | `/indexer` | Rust, `tonic` (gRPC), `prost`, `walkdir`, `ignore` (respects `.gitignore`). Fast repository cloning/scanning, code chunk extraction with line numbers, structural/regex symbol search, safe file reads. Testing: `cargo test`. |
-| **Protobuf contracts** | `/proto` | Shared `.proto` definitions (`indexer.proto`, added in Phase 2). |
+| **Protobuf contracts** | `/proto` | Shared `.proto` definitions (`indexer.proto`). |
 | **Database** | PostgreSQL 16 + `pgvector` | Tables: `repositories`, `code_chunks` (with `vector` column), `investigations`, `agent_steps` (tool call traces), `eval_runs`. |
 
 ### Infrastructure, docs & CI/CD
 
-- `docker-compose.yml` at root: PostgreSQL (`pgvector`) in Phase 1; Rust `indexer`,
-  Python `backend`, and SvelteKit `frontend` are added in later phases so that
-  `docker compose up --build` starts the full stack.
-- `.github/workflows/ci.yml` (Phase 7): linting (`clippy`, `ruff`, `eslint`),
+- `docker-compose.yml` at root: PostgreSQL (`pgvector`) + Rust `indexer` +
+  Python `backend` + SvelteKit `frontend`; `docker compose up --build` starts the full stack.
+- `.github/workflows/ci.yml`: linting (`clippy`, `ruff`, `eslint`),
   tests (`cargo test`, `pytest`, `vitest`), and a Docker build check.
 - `/docs/adr/`: Architecture Decision Records.
 
@@ -48,11 +43,11 @@ SvelteKit (Frontend) ──REST / SSE──> FastAPI (Agent Loop & Harness) ─�
 
 ```text
 repopulse/
-├── frontend/          # SvelteKit + TypeScript + TailwindCSS (Phase 6)
-├── backend/           # FastAPI + SQLAlchemy async + Alembic (Phase 3+)
-│   └── eval/          # Evaluation Harness runner (Phase 5)
-├── indexer/           # Rust + tonic + prost gRPC service (Phase 2)
-├── proto/             # Protobuf contracts (Phase 2: indexer.proto)
+├── frontend/          # SvelteKit + TypeScript + TailwindCSS
+├── backend/           # FastAPI + SQLAlchemy async + Alembic
+│   └── eval/          # Evaluation Harness runner
+├── indexer/           # Rust + tonic + prost gRPC service
+├── proto/             # Protobuf contracts (indexer.proto)
 ├── docs/
 │   └── adr/           # Architecture Decision Records
 ├── docker-compose.yml # Local infrastructure
@@ -81,11 +76,11 @@ repopulse/
 
 ## Prerequisites
 
-For Phase 1 infrastructure:
+To run the stack:
 
 - **Docker** and **Docker Compose v2** (`docker compose`, not `docker-compose` v1).
 
-For local development in later phases:
+For local development:
 
 - **Node.js 20+** (frontend)
 - **Python 3.12+** (backend)
@@ -112,7 +107,7 @@ docker compose up -d db
 docker compose ps
 ```
 
-Full stack (available from Phase 7, once every service has a Dockerfile):
+Full stack:
 
 ```bash
 docker compose up --build
@@ -165,9 +160,8 @@ cd frontend && npm run test        # Vitest unit/component
 cd frontend && npm run test:e2e    # Playwright E2E
 ```
 
-Phase 1 contains no application code yet; infrastructure is verified with
-terminal checks (file presence, `docker-compose.yml` validity, database
-health).
+Infrastructure is verified with `docker compose config`, `docker compose up --build`,
+database health checks, and `alembic upgrade head`.
 
 ---
 
@@ -215,17 +209,7 @@ health).
 
 ---
 
-## Development roadmap
-
-1. **Phase 1 — Monorepo Setup, ADRs & Infrastructure** *(current)*
-2. **Phase 2 — Protobuf Contract & Rust Code Indexer** (`/indexer`, `/proto/indexer.proto`)
-3. **Phase 3 — Database Schema & FastAPI Core** (`/backend`)
-4. **Phase 4 — Indexing Pipeline & Tool-Using Agent** (SSE streaming)
-5. **Phase 5 — Evaluation Harness** (`/backend/eval`)
-6. **Phase 6 — SvelteKit Frontend** (`/frontend`)
-7. **Phase 7 — CI/CD & Full Stack Verification** (`.github/workflows/ci.yml`, `docker compose up --build`)
-
-See `AGENTS.md` for the full engineering rules and per-phase scope.
+See `AGENTS.md` for the full engineering rules.
 
 ---
 

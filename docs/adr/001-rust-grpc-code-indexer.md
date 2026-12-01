@@ -31,7 +31,7 @@ API using `tonic` + `prost`, with the contract defined in
 - **Language:** Rust (memory safety, speed, no GC pauses, single static binary).
 - **Transport:** gRPC/Protobuf (typed, versioned, streaming-friendly contract;
   `tonic` + `prost`).
-- **RPCs (Phase 2):** `IndexRepo`, `SearchCode`, `ReadFile`, `ListFiles`.
+- **RPCs:** `IndexRepo`, `SearchCode`, `ReadFile`, `ListFiles`.
 - **File walking:** `walkdir` + `ignore` crate, honoring `.gitignore`,
   `.git/info/exclude`, and global gitignore; skipping `.git`, binaries, and
   files above a size limit.

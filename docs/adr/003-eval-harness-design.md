@@ -22,7 +22,7 @@ We need a harness that:
 
 ## Decision
 
-Build an **Evaluation Harness** in `/backend/eval` (Phase 5) with a benchmark
+Build an **Evaluation Harness** in `/backend/eval` with a benchmark
 runner, `harness.py`.
 
 ### Dataset
@@ -77,7 +77,7 @@ end-to-end run with a mocked LLM and mocked tools.
 - Reuses the production agent path, so evals reflect real behavior.
 - Small synthetic fixtures make tests fast and hermetic; results are
   reproducible and comparable across runs.
-- Stored history in `eval_runs` enables dashboards (Phase 6).
+- Stored history in `eval_runs` enables dashboards.
 
 ### Negative
 
@@ -92,7 +92,7 @@ end-to-end run with a mocked LLM and mocked tools.
 - **Manual human review only.** No automation or regression tracking; rejected.
 - **LLM-as-judge as the sole metric.** Flexible but noisy and costly; rejected
   as the core metric, kept optional secondary.
-- **External eval frameworks.** More features; rejected for Phase 5 to keep a
+- **External eval frameworks.** More features; rejected to keep a
   small, well-tested, integrated harness; can wrap later.
 - **Scoring only final text similarity.** Ignores whether the agent actually
   read the right file; rejected in favor of target-file + root-cause checks.

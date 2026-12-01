@@ -1,4 +1,4 @@
-# RepoPulse CI/CD — Phase 7
+# RepoPulse CI/CD
 #
 # Linters:   clippy (Rust), ruff (Python), eslint (Svelte/TS)
 # Tests:     cargo test, pytest, vitest (+ Playwright E2E), svelte-check

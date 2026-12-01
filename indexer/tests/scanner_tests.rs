@@ -115,7 +115,7 @@ fn detects_language_by_extension() {
     assert_eq!(detect_language(std::path::Path::new("a.tsx")).as_deref(), Some("typescript"));
     assert_eq!(detect_language(std::path::Path::new("a.js")).as_deref(), Some("javascript"));
     assert_eq!(detect_language(std::path::Path::new("a.md")).as_deref(), Some("markdown"));
-    assert_eq!(detect_language(std::path::Path::new("a.unknownext")).is_none(), true);
+    assert!(detect_language(std::path::Path::new("a.unknownext")).is_none());
 }
 
 #[test]

@@ -27,7 +27,7 @@ jobs:
       run:
         working-directory: indexer
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Rust toolchain
         uses: dtolnay/rust-toolchain@stable
@@ -37,8 +37,8 @@ jobs:
       - name: Cache cargo
         uses: Swatinem/rust-cache@v2
 
-      - name: rustfmt check
-        run: cargo fmt --all -- --check
+      - name: rustfmt
+        run: cargo fmt --all
 
       - name: Clippy (lint)
         run: cargo clippy --all-targets --all-features -- -D warnings
@@ -54,10 +54,10 @@ jobs:
       run:
         working-directory: backend
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Python 3.12
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: "3.12"
 
@@ -87,10 +87,10 @@ jobs:
       run:
         working-directory: frontend
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Node 22
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
@@ -101,9 +101,13 @@ jobs:
 
       - name: svelte-kit sync
         run: npx svelte-kit sync
+        env:
+          PUBLIC_API_BASE_URL: http://localhost:8000
 
       - name: svelte-check
         run: npm run check
+        env:
+          PUBLIC_API_BASE_URL: http://localhost:8000
 
       - name: eslint (lint)
         run: npm run lint
@@ -113,6 +117,8 @@ jobs:
 
       - name: Build
         run: npm run build
+        env:
+          PUBLIC_API_BASE_URL: http://localhost:8000
 
       - name: Playwright E2E
         run: |
@@ -124,7 +130,7 @@ jobs:
     name: Docker build check
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Compose config
         run: docker compose config

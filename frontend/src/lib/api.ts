@@ -12,7 +12,7 @@ import type {
 	RepositoryCreate
 } from './types';
 
-export const API_BASE_URL = (PUBLIC_API_BASE_URL ?? 'http://localhost:8000').replace(/\/$/, '');
+export const API_BASE_URL = (PUBLIC_API_BASE_URL || 'http://localhost:8000').replace(/\/$/, '');
 
 async function jsonOrThrow<T>(resp: Response): Promise<T> {
 	if (!resp.ok) {

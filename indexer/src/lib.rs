@@ -7,6 +7,11 @@
 //! Clean architecture: pure logic in [`scanner`], [`chunker`], [`symbol`],
 //! [`search`], [`read`], [`paths`]; I/O and transport isolated in [`service`].
 
+// gRPC handlers must return `Result<_, tonic::Status>` per the `tonic`-generated
+// `indexer.v1.Indexer` trait; `tonic::Status` is a large error type and cannot
+// be boxed without breaking the trait. Allow `clippy::result_large_err`.
+#![allow(clippy::result_large_err)]
+
 /// Generated Protobuf + gRPC types (`indexer.v1`).
 pub mod pb {
     #![allow(clippy::all)]

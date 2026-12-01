@@ -1,4 +1,5 @@
 //! RepoPulse code indexer gRPC server.
+#![allow(clippy::result_large_err)]
 //!
 //! Binds `INDEXER_BIND_ADDR` (default `0.0.0.0:50051`).
 
